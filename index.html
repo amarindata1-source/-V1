@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#2e7d32">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="ไร่อ้อย">
+  
+  <title>บัญชีไร่อ้อย</title>
+  
+  <link rel="manifest" href="manifest/manifest-set1.json" id="manifest-link">
+  <link rel="apple-touch-icon" href="icons/set1/apple-touch-180.png" id="apple-touch-icon">
+  <link rel="icon" type="image/png" sizes="32x32" href="icons/set1/favicon-32.png" id="favicon">
+  
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+  <!-- ===== หน้าโหลด ===== -->
+  <div id="loading-screen" class="loading-screen">
+    <div class="loading-content">
+      <div class="loading-icon">🌿</div>
+      <div class="loading-text">บัญชีไร่อ้อย</div>
+      <div class="loading-spinner"></div>
+    </div>
+  </div>
+
+  <!-- ===== หน้า PIN ===== -->
+  <div id="pin-screen" class="screen" style="display:none;">
+    <div class="pin-container">
+      <div class="pin-header">
+        <div class="pin-icon">🔒</div>
+        <h1 id="pin-title">ใส่ PIN</h1>
+        <p id="pin-subtitle" class="pin-subtitle"></p>
+      </div>
+      
+      <div class="pin-dots" id="pin-dots">
+        <span class="pin-dot"></span>
+        <span class="pin-dot"></span>
+        <span class="pin-dot"></span>
+        <span class="pin-dot"></span>
+        <span class="pin-dot"></span>
+        <span class="pin-dot"></span>
+      </div>
+      
+      <div id="pin-error" class="pin-error" style="display:none;"></div>
+      
+      <div class="pin-pad">
+        <button class="pin-key" data-key="1">1</button>
+        <button class="pin-key" data-key="2">2</button>
+        <button class="pin-key" data-key="3">3</button>
+        <button class="pin-key" data-key="4">4</button>
+        <button class="pin-key" data-key="5">5</button>
+        <button class="pin-key" data-key="6">6</button>
+        <button class="pin-key" data-key="7">7</button>
+        <button class="pin-key" data-key="8">8</button>
+        <button class="pin-key" data-key="9">9</button>
+        <button class="pin-key pin-key-fn" id="pin-forgot-btn" data-key="forgot">ลืม PIN</button>
+        <button class="pin-key" data-key="0">0</button>
+        <button class="pin-key pin-key-fn" data-key="delete">⌫</button>
+      </div>
+      
+      <button class="btn btn-lg pin-submit-btn" id="pin-submit-btn" disabled style="margin-top:20px; background:rgba(255,255,255,0.95); color:#1b5e20; max-width:264px;">
+        ตกลง
+      </button>
+    </div>
+  </div>
+
+  <!-- ===== Recovery Code แสดงครั้งเดียว ===== -->
+  <div id="recovery-screen" class="screen" style="display:none;">
+    <div class="recovery-container">
+      <div class="recovery-icon">🔑</div>
+      <h1>รหัสกู้คืน</h1>
+      <p class="recovery-warning">⚠️ จดรหัสนี้ไว้ที่ปลอดภัย จะแสดงครั้งเดียว!</p>
+      <div class="recovery-code" id="recovery-code"></div>
+      <p class="recovery-hint">ใช้เมื่อลืม PIN เพื่อตั้ง PIN ใหม่</p>
+      <button class="btn btn-primary btn-lg" id="recovery-ok-btn">จดแล้ว ไปต่อ</button>
+    </div>
+  </div>
+
+  <!-- ===== Recover PIN ===== -->
+  <div id="recover-pin-screen" class="screen" style="display:none;">
+    <div class="recover-container">
+      <h1>กู้คืน PIN</h1>
+      <p>กรอกรหัสกู้คืน 12 ตัวอักษร</p>
+      <input type="text" id="recover-code-input" class="input-field" 
+             placeholder="XXXXXXXXXXXX" maxlength="12" autocomplete="off" 
+             style="text-transform:uppercase; letter-spacing:3px; text-align:center; font-size:20px;">
+      <div id="recover-error" class="pin-error" style="display:none;"></div>
+      <button class="btn btn-primary btn-lg" id="recover-submit-btn" style="margin-top:16px;">ยืนยัน</button>
+      <button class="btn btn-secondary" id="recover-back-btn" style="margin-top:8px;">กลับ</button>
+    </div>
+  </div>
+
+  <!-- ===== แอพหลัก ===== -->
+  <div id="app-screen" class="screen" style="display:none;">
+    <!-- แถบบน -->
+    <header class="app-header">
+      <div class="header-left">
+        <h1 class="header-title">บัญชีไร่อ้อย</h1>
+      </div>
+      <div class="header-right">
+        <select id="season-select" class="season-select">
+          <option value="">โหลด...</option>
+        </select>
+        <button class="btn-icon" id="settings-btn" title="ตั้งค่า">⚙️</button>
+      </div>
+    </header>
+
+    <!-- แถบสรุปย่อ -->
+    <div class="summary-bar" id="summary-bar" style="display:none;">
+      <div class="summary-item summary-income">
+        <span class="summary-label">รายรับ</span>
+        <span class="summary-value" id="summary-income">฿0</span>
+      </div>
+      <div class="summary-item summary-expense">
+        <span class="summary-label">รายจ่าย</span>
+        <span class="summary-value" id="summary-expense">฿0</span>
+      </div>
+      <div class="summary-item summary-workers">
+        <span class="summary-label">คนงาน</span>
+        <span class="summary-value" id="summary-workers">0</span>
+      </div>
+    </div>
+
+    <!-- หน้าต่าง ๆ -->
+    <main class="app-main">
+      <!-- หน้าแรก -->
+      <div class="page" id="page-home">
+        <div class="page-content">
+          <div class="empty-state">
+            <div class="empty-icon">📊</div>
+            <h2>แดชบอร์ด</h2>
+            <p>จะเปิดให้ใช้ในเฟสถัดไป</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- รับเงิน -->
+      <div class="page" id="page-income" style="display:none;">
+        <div class="page-content">
+          <div class="empty-state">
+            <div class="empty-icon">💰</div>
+            <h2>รับเงิน</h2>
+            <p>บันทึกรายได้จากการขายอ้อย</p>
+            <p class="text-muted">จะเปิดให้ใช้ในเฟสถัดไป</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- จ่ายเงิน -->
+      <div class="page" id="page-expense" style="display:none;">
+        <div class="page-content">
+          <div class="empty-state">
+            <div class="empty-icon">💸</div>
+            <h2>จ่ายเงิน</h2>
+            <p>บันทึกรายจ่ายค่าใช้จ่ายต่าง ๆ</p>
+            <p class="text-muted">จะเปิดให้ใช้ในเฟสถัดไป</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- ประวัติ -->
+      <div class="page" id="page-history" style="display:none;">
+        <div class="page-content">
+          <div class="empty-state">
+            <div class="empty-icon">📋</div>
+            <h2>ประวัติ</h2>
+            <p>ดูรายการรายรับรายจ่ายทั้งหมด</p>
+            <p class="text-muted">จะเปิดให้ใช้ในเฟสถัดไป</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- คนงาน -->
+      <div class="page" id="page-workers" style="display:none;">
+        <div class="page-content">
+          <div class="empty-state">
+            <div class="empty-icon">👷</div>
+            <h2>คนงาน</h2>
+            <p>จัดการคนงานและบันทึกการทำงาน</p>
+            <p class="text-muted">จะเปิดให้ใช้ในเฟสถัดไป</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- ตั้งค่า -->
+      <div class="page" id="page-settings" style="display:none;">
+        <div class="page-content">
+          <div class="settings-section">
+            <h2>ตั้งค่า</h2>
+            
+            <div class="settings-group">
+              <h3>ไอคอนแอพ</h3>
+              <p class="text-muted">จะเปิดให้ใช้ในเฟสถัดไป</p>
+            </div>
+            
+            <div class="settings-group">
+              <h3>ติดตั้งแอพ</h3>
+              <div id="install-section">
+                <p class="text-muted">จะเปิดให้ใช้ในเฟสถัดไป</p>
+              </div>
+            </div>
+            
+            <div class="settings-group">
+              <button class="btn btn-danger btn-lg btn-block" id="logout-btn">
+                ออกจากระบบ
+              </button>
+            </div>
+            
+            <div class="settings-footer">
+              <p class="text-muted">บัญชีไร่อ้อย v<span id="app-version">1.0.0</span></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- แถบเมนูล่าง -->
+    <nav class="bottom-nav">
+      <button class="nav-item active" data-page="home">
+        <span class="nav-icon">🏠</span>
+        <span class="nav-label">หน้าแรก</span>
+      </button>
+      <button class="nav-item" data-page="income">
+        <span class="nav-icon">💰</span>
+        <span class="nav-label">รับเงิน</span>
+      </button>
+      <button class="nav-item" data-page="expense">
+        <span class="nav-icon">💸</span>
+        <span class="nav-label">จ่ายเงิน</span>
+      </button>
+      <button class="nav-item" data-page="history">
+        <span class="nav-icon">📋</span>
+        <span class="nav-label">ประวัติ</span>
+      </button>
+      <button class="nav-item" data-page="workers">
+        <span class="nav-icon">👷</span>
+        <span class="nav-label">คนงาน</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- ===== Toast ===== -->
+  <div id="toast" class="toast" style="display:none;"></div>
+
+  <!-- ===== Offline Banner ===== -->
+  <div id="offline-banner" class="offline-banner" style="display:none;">
+    ⚠️ ไม่มีอินเทอร์เน็ต กรุณาลองใหม่เมื่อมีสัญญาณ
+  </div>
+
+  <!-- ===== Update Banner ===== -->
+  <div id="update-banner" class="update-banner" style="display:none;">
+    <span>มีเวอร์ชันใหม่</span>
+    <button class="btn btn-sm" id="update-btn">กดเพื่ออัปเดต</button>
+  </div>
+
+  <!-- ===== Loading Overlay ===== -->
+  <div id="loading-overlay" class="loading-overlay" style="display:none;">
+    <div class="loading-overlay-content">
+      <div class="loading-spinner"></div>
+      <p id="loading-message">กำลังดำเนินการ...</p>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script type="module" src="js/config.js"></script>
+  <script type="module" src="js/util.js"></script>
+  <script type="module" src="js/ui.js"></script>
+  <script type="module" src="js/api.js"></script>
+  <script type="module" src="js/pwa.js"></script>
+  <script type="module" src="js/pages/home.js"></script>
+  <script type="module" src="js/pages/income.js"></script>
+  <script type="module" src="js/pages/expense.js"></script>
+  <script type="module" src="js/pages/history.js"></script>
+  <script type="module" src="js/pages/workers.js"></script>
+  <script type="module" src="js/pages/icons.js"></script>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
