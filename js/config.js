@@ -5,7 +5,7 @@
 
 // ⚠️ ใส่ URL ของ Apps Script Web App ที่นี่
 // เช่น https://script.google.com/macros/s/xxx/exec
-const API_URL = '';
+const API_URL = 'https://script.google.com/macros/s/AKfycbxvTAO3BY3g1Wiyq83ZeGY6WqXt4y55pYYCjlVuWpTblHdTBb35RzgCF3EoKh5VruUvEw/exec';
 
 const APP_VERSION = '1.0.0';
 
