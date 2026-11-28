@@ -1,0 +1,32 @@
+{
+  "name": "บัญชีไร่อ้อย",
+  "short_name": "ไร่อ้อย",
+  "description": "ระบบจัดการรายรับรายจ่ายไร่อ้อย",
+  "lang": "th",
+  "start_url": "./?source=pwa",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "theme_color": "#2e7d32",
+  "background_color": "#f5f5f5",
+  "icons": [
+    {
+      "src": "../icons/set1/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "../icons/set1/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "../icons/set1/maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
